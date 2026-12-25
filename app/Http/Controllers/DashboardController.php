@@ -2,73 +2,91 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use App\Models\User;
-use App\Models\Student;
-use App\Models\Teacher;
+use App\Enums\UserRole;
+use App\Models\Announcement;
+use App\Models\Schedule;
 use App\Models\SchoolClass;
+use App\Models\Student;
 use App\Models\Subject;
+use App\Models\Teacher;
+use App\Support\AcademicScope;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
         $user = Auth::user();
+        $classIds = $user->role === UserRole::Teacher->value
+            ? null
+            : AcademicScope::classIdsFor($user);
+        $subjectIds = $user->role === UserRole::Teacher->value
+            ? null
+            : AcademicScope::subjectIdsFor($user);
+        $studentProfile = AcademicScope::studentFor($user);
+        $teacherProfile = Teacher::with('subject')->where('user_id', $user->id)->first();
 
-        $totalUsers    = User::where('archived', 0)->count();
-        $totalStudents = Student::where('archived', 0)->count();
-        $totalTeachers = Teacher::where('archived', 0)->count();
-        $totalClasses  = SchoolClass::where('archived', 0)->count();
-        $totalSubjects = Subject::where('archived', 0)->count();
+        $studentCountQuery = Student::query();
+        if ($user->role === UserRole::Student->value) {
+            $studentCountQuery->where('user_id', $user->id);
+        } elseif ($classIds !== null) {
+            $studentCountQuery->whereIn('class_id', $classIds);
+        }
+        $totalStudents = $studentCountQuery->count();
+
+        if ($user->role === UserRole::Admin->value) {
+            $totalTeachers = Teacher::count();
+        } elseif ($user->role === UserRole::Teacher->value) {
+            $totalTeachers = $teacherProfile ? 1 : 0;
+        } else {
+            $classId = $studentProfile?->class_id;
+            $teacherIds = $classId
+                ? Schedule::where('class_id', $classId)->distinct()->pluck('teacher_id')
+                : collect();
+            $totalTeachers = Teacher::whereIn('id', $teacherIds)->count();
+        }
+
+        $totalClasses = $classIds === null ? SchoolClass::count() : $classIds->count();
+        $totalSubjects = $subjectIds === null ? Subject::count() : $subjectIds->count();
 
         // Data untuk grafik Jumlah Siswa per Kelas
-        $classesWithCount = SchoolClass::where('archived', 0)
-            ->withCount(['students' => function ($q) {
-                $q->where('archived', 0);
-            }])->get();
-
-        $chartLabels = $classesWithCount->pluck('name');
-        $chartData   = $classesWithCount->pluck('students_count');
-
-        // 5 Siswa terbaru
-        $recentStudents = Student::with('schoolClass')
-            ->where('archived', 0)
-            ->latest()
-            ->take(5)
+        $classesWithCount = SchoolClass::withCount('students')
+            ->when($classIds !== null, fn ($query) => $query->whereIn('id', $classIds))
             ->get();
 
-        // Data khusus jika yang login adalah STUDENT
-        $studentProfile = null;
-        $classmates = collect();
-        if ($user->role === 'student') {
-            $studentProfile = DB::table('tbl_students')
-                ->leftJoin('tbl_classes', 'tbl_students.class_id', '=', 'tbl_classes.id')
-                ->select('tbl_students.*', 'tbl_classes.name as class_name', 'tbl_classes.code as class_code')
-                ->where('tbl_students.user_id', $user->id)
-                ->where('tbl_students.archived', 0)
-                ->first();
+        $chartLabels = $classesWithCount->pluck('name');
+        $chartData = $classesWithCount->pluck('students_count');
 
+        // 5 Siswa terbaru
+        $recentStudentsQuery = Student::with('schoolClass')->latest();
+        if ($user->role === UserRole::Student->value) {
+            $recentStudentsQuery->where('user_id', $user->id);
+        } elseif ($classIds !== null) {
+            $recentStudentsQuery->whereIn('class_id', $classIds);
+        }
+        $recentStudents = $recentStudentsQuery->take(5)->get();
+
+        // 3 Pengumuman terbaru sesuai role user
+        $announcementQuery = Announcement::with('author')
+            ->orderByDesc('is_pinned')
+            ->latest();
+
+        if ($user->role !== UserRole::Admin->value) {
+            $announcementQuery->whereIn('target_role', ['all', $user->role]);
+        }
+
+        $latestAnnouncements = $announcementQuery->take(3)->get();
+
+        // Data khusus jika yang login adalah STUDENT
+        $classmates = collect();
+        if ($user->role === UserRole::Student->value) {
             if ($studentProfile) {
-                $classmates = Student::where('class_id', $studentProfile->class_id)
-                    ->where('archived', 0)
-                    ->get();
+                $classmates = collect([$studentProfile]);
             }
         }
 
         // Data khusus jika yang login adalah TEACHER
-        $teacherProfile = null;
-        if ($user->role === 'teacher') {
-            $teacherProfile = DB::table('tbl_teachers')
-                ->leftJoin('tbl_subjects', 'tbl_teachers.subject_id', '=', 'tbl_subjects.id')
-                ->select('tbl_teachers.*', 'tbl_subjects.name as subject_name', 'tbl_subjects.code as subject_code')
-                ->where('tbl_teachers.user_id', $user->id)
-                ->where('tbl_teachers.archived', 0)
-                ->first();
-        }
-
         return view('dashboard.index', compact(
-            'totalUsers',
             'totalStudents',
             'totalTeachers',
             'totalClasses',
@@ -76,6 +94,7 @@ class DashboardController extends Controller
             'chartLabels',
             'chartData',
             'recentStudents',
+            'latestAnnouncements',
             'studentProfile',
             'classmates',
             'teacherProfile'

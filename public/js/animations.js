@@ -4,28 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(modal);
   });
 
-  // 1. Tambahkan Live Sparkline & Indikator Pulse pada Kartu Statistik (Posisi Rapi di Pojok Kanan)
-  const statCards = document.querySelectorAll(".row.g-3 .card-clean");
-  const waveColors = ["#6366f1", "#ec4899", "#0ea5e9", "#10b981"];
-
-  statCards.forEach((card, idx) => {
-    const color = waveColors[idx % waveColors.length];
-    const pulseDot = document.createElement("span");
-    pulseDot.className = "live-pulse-dot";
-    pulseDot.style.cssText = "position:absolute; right:16px; top:14px; pointer-events:none;";
-    card.appendChild(pulseDot);
-
-    const sparkWrap = document.createElement("div");
-    sparkWrap.style.cssText = "position:absolute; right:16px; bottom:12px; pointer-events:none; opacity:0.85;";
-    sparkWrap.innerHTML = `
-            <svg class="mini-sparkline" width="52" height="22" viewBox="0 0 52 22" fill="none">
-                <path d="M2 16 Q 12 4, 22 13 T 42 8 T 50 5" stroke="${color}" stroke-width="2.2" stroke-linecap="round" fill="none"/>
-            </svg>
-        `;
-    card.appendChild(sparkWrap);
-  });
-
-  // 2. Magnetic Wave Text
+  // 1. Magnetic Wave Text
   const waveTargets = document.querySelectorAll(".wave-text, .wave-text-white");
   waveTargets.forEach((el) => {
     const isWhite = el.classList.contains("wave-text-white");
@@ -70,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3. Spotlight Kursor pada Kartu
+  // 2. Spotlight Kursor pada Kartu
   const cards = document.querySelectorAll(".card-clean");
   cards.forEach((card) => {
     card.addEventListener("mousemove", (e) => {
@@ -80,7 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 4. Animasi Angka Naik (Count-Up)
+  // 3. Animasi Angka Naik (Count-Up)
   const counters = document.querySelectorAll(".count-up");
   counters.forEach((counter) => {
     const rawText = counter.innerText.replace(/\./g, "").trim();
@@ -100,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 25);
   });
 
-  // 5. Animasi Efek Mengetik (Typewriter) Otomatis pada Subjudul Dashboard
+  // 4. Animasi Efek Mengetik (Typewriter) Otomatis pada Subjudul Dashboard
   const subtitle = document.querySelector(".content-body p.text-muted");
   if (subtitle && subtitle.textContent.trim().length > 0) {
     const fullText = subtitle.textContent.trim();
@@ -123,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 28);
   }
 
-  // 6. Animasi Gelombang Otomatis pada Judul Utama (h4)
+  // 5. Animasi Gelombang Otomatis pada Judul Utama (h4)
   const mainTitle = document.querySelector(".content-body h4.fw-bold");
   if (mainTitle) {
     const raw = mainTitle.textContent.trim();
@@ -132,7 +111,7 @@ document.addEventListener("DOMContentLoaded", () => {
       .join("");
   }
 
-  // 7. Otomatis Aktifkan Count-Up pada Angka Kartu Statistik
+  // 6. Otomatis Aktifkan Count-Up pada Angka Kartu Statistik
   document.querySelectorAll(".row.g-3 .card-clean h3, .row.g-3 .card-clean h4, .row.g-3 .card-clean .fs-3").forEach((numEl) => {
     const val = parseInt(numEl.textContent.replace(/\./g, "").trim(), 10);
     if (!isNaN(val) && val > 0) {
@@ -145,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // 8. Otomatis Buat Tombol Hamburger & Overlay Sidebar untuk Tampilan Mobile
+  // 7. Otomatis Buat Tombol Hamburger & Overlay Sidebar untuk Tampilan Mobile
   const sidebar = document.querySelector(".sidebar");
   const topbar = document.querySelector(".topbar");
 

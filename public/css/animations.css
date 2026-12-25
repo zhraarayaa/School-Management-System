@@ -150,48 +150,6 @@ body {
   transform: scale(1.12) rotate(-5deg);
 }
 
-/* Titik hijau Live Pulse pada kartu statistik */
-.live-pulse-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
-  animation: pulseRing 2s infinite;
-}
-
-@keyframes pulseRing {
-  0% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6);
-  }
-
-  70% {
-    box-shadow: 0 0 0 7px rgba(16, 185, 129, 0);
-  }
-
-  100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-  }
-}
-
-/* Garis gelombang mini (Sparkline) yang bergerak halus */
-.mini-sparkline path {
-  stroke-dasharray: 80;
-  stroke-dashoffset: 80;
-  animation: drawWave 2.4s ease-in-out infinite alternate;
-}
-
-@keyframes drawWave {
-  0% {
-    stroke-dashoffset: 45;
-  }
-
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* 6. Magnetic Wave Text */
 .wave-text,
 .wave-text-white {

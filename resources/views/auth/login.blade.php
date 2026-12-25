@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - School Management System</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
     <style>
         * {
@@ -143,10 +145,30 @@
             color: #64748b;
         }
 
+        .forgot-link-wrap {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -6px;
+            margin-bottom: 10px;
+        }
+
+        .forgot-link {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #6366f1;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .forgot-link:hover {
+            color: #4f46e5;
+            text-decoration: underline;
+        }
+
         .btn-submit {
             width: 100%;
             height: 46px;
-            margin-top: 8px;
+            margin-top: 4px;
             background: linear-gradient(135deg, #6366f1 0%, #60a5fa 100%);
             border-radius: 12px;
             box-shadow: 0 8px 20px rgba(99, 102, 241, 0.28);
@@ -309,16 +331,19 @@
             .auth-container {
                 height: 620px;
             }
+
             .form-box {
                 bottom: 0;
                 width: 100%;
                 height: 70%;
                 padding: 28px;
             }
+
             .auth-container.active .form-box.info-panel {
                 right: 0;
                 bottom: 30%;
             }
+
             .toggle-box::before {
                 left: 0;
                 top: -270%;
@@ -326,133 +351,146 @@
                 height: 300%;
                 border-radius: 20vw;
             }
+
             .auth-container.active .toggle-box::before {
                 left: 0;
                 top: 70%;
             }
+
             .toggle-panel {
                 width: 100%;
                 height: 30%;
                 padding: 20px;
             }
+
             .toggle-panel.toggle-left {
                 top: 0;
             }
+
             .auth-container.active .toggle-panel.toggle-left {
                 left: 0;
                 top: -30%;
             }
+
             .toggle-panel.toggle-right {
                 right: 0;
                 bottom: -30%;
             }
+
             .auth-container.active .toggle-panel.toggle-right {
                 bottom: 0;
             }
         }
     </style>
 </head>
+
 <body>
 
-<div class="auth-container" id="authContainer">
-    <!-- Panel Form Login (Kanan saat awal) -->
-    <div class="form-box login">
-        <form action="{{ route('login.post') }}" method="POST">
-            @csrf
-            <h1>Login</h1>
-            <p class="subtitle">Masuk ke sistem manajemen akademik sekolah</p>
+    <div class="auth-container" id="authContainer">
+        <!-- Panel Form Login (Kanan saat awal) -->
+        <div class="form-box login">
+            <form action="{{ route('login.post') }}" method="POST">
+                @csrf
+                <h1>Login</h1>
+                <p class="subtitle">Masuk ke sistem manajemen akademik sekolah</p>
 
-            @if(session('success'))
-                <div class="alert-msg alert-success">{{ session('success') }}</div>
-            @endif
+                @if(session('success'))
+                    <div class="alert-msg alert-success">{{ session('success') }}</div>
+                @endif
 
-            @if($errors->any())
-                <div class="alert-msg alert-error">{{ $errors->first() }}</div>
-            @endif
+                @if($errors->any())
+                    <div class="alert-msg alert-error">{{ $errors->first() }}</div>
+                @endif
 
-            <div class="input-box">
-                <input type="text" id="usernameInput" name="username" placeholder="Username *" value="{{ old('username') }}" required autofocus>
-                <i class="bi bi-person-fill"></i>
-            </div>
-
-            <div class="input-box">
-                <input type="password" id="passwordInput" name="password" placeholder="Password *" required>
-                <i class="bi bi-lock-fill"></i>
-            </div>
-
-            <button type="submit" class="btn-submit">Login</button>
-        </form>
-    </div>
-
-    <!-- Panel Kedua: Daftar Akun Uji Coba (Muncul saat tombol Akun Demo diklik) -->
-    <div class="form-box info-panel">
-        <h1>Akun Demo</h1>
-        <p class="subtitle">Klik salah satu akun di bawah untuk mengisi otomatis</p>
-
-        <div class="demo-list">
-            <div class="demo-item" onclick="fillDemo('admin', 'password123')">
-                <div>
-                    <div class="demo-role">Administrator</div>
-                    <small style="color:#64748b;font-size:11px;">Full CRUD semua data master</small>
+                <div class="input-box">
+                    <input type="text" id="usernameInput" name="username" placeholder="Username *"
+                        value="{{ old('username') }}" required autofocus>
+                    <i class="bi bi-person-fill"></i>
                 </div>
-                <span class="demo-cred">admin</span>
+
+                <div class="input-box">
+                    <input type="password" id="passwordInput" name="password" placeholder="Password *" required>
+                    <i class="bi bi-lock-fill"></i>
+                </div>
+
+                <div class="forgot-link-wrap">
+                    <a href="{{ route('password.request') }}" class="forgot-link">Lupa Password?</a>
+                </div>
+
+                <button type="submit" class="btn-submit">Login</button>
+            </form>
+        </div>
+
+        <!-- Panel Kedua: Daftar Akun Uji Coba (Muncul saat tombol Akun Demo diklik) -->
+        <div class="form-box info-panel">
+            <h1>Akun Demo</h1>
+            <p class="subtitle">Klik salah satu akun di bawah untuk mengisi otomatis</p>
+
+            <div class="demo-list">
+                <div class="demo-item" onclick="fillDemo('admin', 'password123')">
+                    <div>
+                        <div class="demo-role">Administrator</div>
+                        <small style="color:#64748b;font-size:11px;">Full CRUD semua data master</small>
+                    </div>
+                    <span class="demo-cred">admin</span>
+                </div>
+
+                <div class="demo-item" onclick="fillDemo('guru1', 'password123')">
+                    <div>
+                        <div class="demo-role">Guru (Teacher)</div>
+                        <small style="color:#64748b;font-size:11px;">Portal pendidik & read-only data</small>
+                    </div>
+                    <span class="demo-cred">guru1</span>
+                </div>
+
+                <div class="demo-item" onclick="fillDemo('siswa1', 'password123')">
+                    <div>
+                        <div class="demo-role">Siswa (Student)</div>
+                        <small style="color:#64748b;font-size:11px;">Kartu pelajar & teman sekelas</small>
+                    </div>
+                    <span class="demo-cred">siswa1</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sliding Curved Blue-Indigo Panel -->
+        <div class="toggle-box">
+            <div class="toggle-panel toggle-left">
+                <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i> GAMELAB</span>
+                <h1>Hello, Welcome!</h1>
+                <p>Belum tahu akun uji coba untuk masuk ke sistem sekolah?</p>
+                <button type="button" class="btn-outline-white" id="showInfoBtn">Akun Demo</button>
             </div>
 
-            <div class="demo-item" onclick="fillDemo('guru1', 'password123')">
-                <div>
-                    <div class="demo-role">Guru (Teacher)</div>
-                    <small style="color:#64748b;font-size:11px;">Portal pendidik & read-only data</small>
-                </div>
-                <span class="demo-cred">guru1</span>
-            </div>
-
-            <div class="demo-item" onclick="fillDemo('siswa1', 'password123')">
-                <div>
-                    <div class="demo-role">Siswa (Student)</div>
-                    <small style="color:#64748b;font-size:11px;">Kartu pelajar & teman sekelas</small>
-                </div>
-                <span class="demo-cred">siswa1</span>
+            <div class="toggle-panel toggle-right">
+                <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i> GAMELAB</span>
+                <h1>Welcome Back!</h1>
+                <p>Sudah memilih akun? Kembali ke halaman masuk untuk mulai mengelola data.</p>
+                <button type="button" class="btn-outline-white" id="showLoginBtn">Login</button>
             </div>
         </div>
     </div>
 
-    <!-- Sliding Curved Blue-Indigo Panel -->
-    <div class="toggle-box">
-        <div class="toggle-panel toggle-left">
-            <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i> GAMELAB</span>
-            <h1>Hello, Welcome!</h1>
-            <p>Belum tahu akun uji coba untuk masuk ke sistem sekolah?</p>
-            <button type="button" class="btn-outline-white" id="showInfoBtn">Akun Demo</button>
-        </div>
+    <script>
+        const container = document.getElementById('authContainer');
+        const showInfoBtn = document.getElementById('showInfoBtn');
+        const showLoginBtn = document.getElementById('showLoginBtn');
 
-        <div class="toggle-panel toggle-right">
-            <span class="brand-badge"><i class="bi bi-mortarboard-fill"></i> GAMELAB</span>
-            <h1>Welcome Back!</h1>
-            <p>Sudah memilih akun? Kembali ke halaman masuk untuk mulai mengelola data.</p>
-            <button type="button" class="btn-outline-white" id="showLoginBtn">Login</button>
-        </div>
-    </div>
-</div>
+        showInfoBtn.addEventListener('click', () => {
+            container.classList.add('active');
+        });
 
-<script>
-    const container = document.getElementById('authContainer');
-    const showInfoBtn = document.getElementById('showInfoBtn');
-    const showLoginBtn = document.getElementById('showLoginBtn');
+        showLoginBtn.addEventListener('click', () => {
+            container.classList.remove('active');
+        });
 
-    showInfoBtn.addEventListener('click', () => {
-        container.classList.add('active');
-    });
-
-    showLoginBtn.addEventListener('click', () => {
-        container.classList.remove('active');
-    });
-
-    // Klik kartu akun demo -> otomatis mengisi username & password lalu kembali ke form Login
-    function fillDemo(username, password) {
-        document.getElementById('usernameInput').value = username;
-        document.getElementById('passwordInput').value = password;
-        container.classList.remove('active');
-    }
-</script>
+        // Klik kartu akun demo -> otomatis mengisi username & password lalu kembali ke form Login
+        function fillDemo(username, password) {
+            document.getElementById('usernameInput').value = username;
+            document.getElementById('passwordInput').value = password;
+            container.classList.remove('active');
+        }
+    </script>
 </body>
+
 </html>
