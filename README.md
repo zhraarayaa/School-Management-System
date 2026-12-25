@@ -56,25 +56,3 @@ Database `db_school_gamelab` menggunakan tabel utama berikut:
    git clone [https://github.com/zhraarayaa/School-Management-System.git](https://github.com/zhraarayaa/School-Management-System.git)
    cd School-Management-System
    
-Install dependensi dan siapkan .env:
-
-Bash
-composer install
-cp .env.example .env
-php artisan key:generate
-Konfigurasikan database MySQL di .env:
-
-Cuplikan kode
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=db_school_gamelab
-DB_USERNAME=root
-DB_PASSWORD=
-Jalankan migrasi, storage link, seeder (opsional untuk demo), dan server:
-
-Bash
-php artisan migrate
-php artisan storage:link
-php artisan db:seed
-php artisan serve
